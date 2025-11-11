@@ -17,15 +17,14 @@ public class MazeGenerator : MonoBehaviour
     [SerializeField] private int width;
 
     [SerializeField] private int height;
-    
-    [SerializeField] private Transform mazeParent; // new optional field
 
     private MazeCell[,] _mazeGrid;
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
-        width = Random.Range(3, 20);
-        height = Random.Range(3, 20);
+        height = Random.Range(4, 12);
+        width = Random.Range(4, Mathf.Min((height * 2), 12));
+        
         
         _mazeGrid = new MazeCell[width, height];
 
@@ -38,7 +37,7 @@ public class MazeGenerator : MonoBehaviour
         }
 
         GenerateMaze(null, _mazeGrid[width / 2, height / 2]);
-        // RandomizeClearings();
+        RandomizeClearings();
 
         AdjustCamera();
     }
@@ -89,16 +88,11 @@ public class MazeGenerator : MonoBehaviour
         ClearWalls(previousCell, currentCell);
 
         MazeCell nextCell;
-
-        do
+        
+        while ((nextCell = GetNextUnvisitedCell(currentCell)) != null)
         {
-            nextCell = GetNextUnvisitedCell(currentCell);
-
-            if (nextCell != null)
-            {
-                GenerateMaze(currentCell, nextCell);
-            }
-        } while (nextCell != null);
+            GenerateMaze(currentCell, nextCell);
+        }
     }
 
     private MazeCell GetNextUnvisitedCell(MazeCell currentCell)
@@ -197,7 +191,8 @@ public class MazeGenerator : MonoBehaviour
     private void RandomizeClearings()
     {
         int maxCount = ((width - 2) * (height - 2));
-        int count = Mathf.Min((width + height - 2) / 3, maxCount);
+        // int count = Mathf.Min((width + height - 2) / 3, maxCount);
+        int count = maxCount;
         Debug.Log(count);
         HashSet<Vector2Int> clearingCoordinates = new HashSet<Vector2Int>();
 
@@ -225,37 +220,75 @@ public class MazeGenerator : MonoBehaviour
             if (!currentCell.hasTopWall) wallsMissing++;
             if (!currentCell.hasBottomWall) wallsMissing++;
             
-            Debug.Log("Missing count: " + wallsMissing);
+            // Debug.Log("Missing count: " + wallsMissing);
             
-            if (wallsMissing <= 2)
+            if (wallsMissing == 1)
             {
-                Debug.Log(coordinates.x + "; " + coordinates.y);
+                // Debug.Log("Cell Picked: " + coordinates.x + "; " + coordinates.y);
+
                 var cellToLeft = _mazeGrid[coordinates.x - 1, coordinates.y];
                 var cellToRight = _mazeGrid[coordinates.x + 1, coordinates.y];
                 var cellToTop = _mazeGrid[coordinates.x, coordinates.y + 1];
                 var cellToBottom = _mazeGrid[coordinates.x, coordinates.y - 1];
-                            
-                currentCell.clearLeftWall();
-                currentCell.clearRightWall();
-                currentCell.clearTopWall();
-                currentCell.clearBottomWall();
                 
-                cellToLeft.clearRightWall();
-                cellToRight.clearLeftWall();
-                cellToTop.clearBottomWall();
-                cellToBottom.clearTopWall();
-            
-                currentCell.hasLeftWall = false;
-                currentCell.hasRightWall = false;
-                currentCell.hasTopWall = false;
-                currentCell.hasBottomWall = false;
-            
-                cellToLeft.hasRightWall = false;
-                cellToRight.hasLeftWall = false;
-                cellToTop.hasBottomWall = false;
-                cellToBottom.hasTopWall = false;
+                var randomNumber = Random.Range(1, 5);
+
+                var realX = coordinates.x + 1;
+                var realY = coordinates.y + 1;
+                
+                switch (randomNumber)
+                {
+                    case 1:
+                        currentCell.clearLeftWall();
+                        currentCell.hasLeftWall = false;
+                        cellToLeft.clearRightWall();
+                        cellToLeft.hasRightWall = false;
+                        Debug.Log("Left Wall of " + realX + "; " + realY);
+                        break;
+                    case 2:
+                        currentCell.clearRightWall();
+                        currentCell.hasRightWall = false;
+                        cellToRight.clearLeftWall();
+                        cellToRight.hasLeftWall = false;
+                        Debug.Log("Right Wall of " + realX + "; " + realY);
+                        break;
+                    case 3:
+                        currentCell.clearTopWall();
+                        currentCell.hasTopWall = false;
+                        cellToTop.clearBottomWall();
+                        cellToTop.hasBottomWall = false;
+                        Debug.Log("Top Wall of " + realX + "; " + realY);
+                        break;
+                    case 4:
+                        currentCell.clearBottomWall();
+                        currentCell.hasBottomWall = false;
+                        cellToBottom.clearTopWall();
+                        cellToBottom.hasTopWall = false;
+                        Debug.Log("Bottom Wall of " + realX + "; " + realY);
+                        break;
+                }
+                
+                // currentCell.clearLeftWall();
+                // currentCell.clearRightWall();
+                // currentCell.clearTopWall();
+                // currentCell.clearBottomWall();
+                //
+                // cellToLeft.clearRightWall();
+                // cellToRight.clearLeftWall();
+                // cellToTop.clearBottomWall();
+                // cellToBottom.clearTopWall();
+                //
+                // currentCell.hasLeftWall = false;
+                // currentCell.hasRightWall = false;
+                // currentCell.hasTopWall = false;
+                // currentCell.hasBottomWall = false;
+                //
+                // cellToLeft.hasRightWall = false;
+                // cellToRight.hasLeftWall = false;
+                // cellToTop.hasBottomWall = false;
+                // cellToBottom.hasTopWall = false;
             }
-            else Debug.Log("Cell with coords " + coordinates.x + " " + coordinates.y + " was skipped");
+            // else Debug.Log("Cell with coords " + coordinates.x + " " + coordinates.y + " was skipped");
         }
     }
 }
